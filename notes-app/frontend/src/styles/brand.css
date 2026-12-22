@@ -1,0 +1,3 @@
+.logo { display: inline-flex; align-items: center; gap: .6rem; }
+.logo-word { font: 700 1.5rem 'Fraunces', Georgia, serif; color: var(--a-ink, #1b1740); }
+.logo--dark .logo-word { color: #f6f4fb; }
