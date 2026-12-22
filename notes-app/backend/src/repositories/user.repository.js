@@ -1,24 +1,30 @@
-const pool = require('../config/db');
+const { load, save } = require('../config/store');
 
 const findByEmail = async (email) => {
-  const [rows] = await pool.query('SELECT * FROM users WHERE email = ?', [email]);
-  return rows[0] || null;
+  const { users } = load();
+  return users.find((u) => u.email === email) || null;
 };
 
 const findById = async (id) => {
-  const [rows] = await pool.query(
-    'SELECT id, name, email, created_at FROM users WHERE id = ?',
-    [id]
-  );
-  return rows[0] || null;
+  const { users } = load();
+  const u = users.find((x) => x.id === id);
+  if (!u) return null;
+  return { id: u.id, name: u.name, email: u.email, created_at: u.created_at };
 };
 
 const create = async ({ name, email, passwordHash }) => {
-  const [result] = await pool.query(
-    'INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)',
-    [name, email, passwordHash]
-  );
-  return { id: result.insertId, name, email };
+  const data = load();
+  const user = {
+    id: data.nextUserId,
+    name,
+    email,
+    password_hash: passwordHash,
+    created_at: new Date().toISOString(),
+  };
+  data.users.push(user);
+  data.nextUserId += 1;
+  save(data);
+  return { id: user.id, name, email };
 };
 
 module.exports = { findByEmail, findById, create };
