@@ -32,15 +32,6 @@ input { font: inherit; padding: .6rem .75rem; border: 1px solid var(--line); bor
 button, .primary { font: inherit; padding: .55rem 1.1rem; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--ink); cursor: pointer; text-decoration: none; display: inline-block; }
 .primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
 button:disabled { opacity: .6; cursor: wait; }
-.page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-.search { width: 100%; margin-bottom: 1.5rem; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; }
-.note-card { border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 1rem 1.1rem; border-radius: 4px; display: flex; flex-direction: column; justify-content: space-between; min-height: 170px; }
-.note-link { color: inherit; text-decoration: none; }
-.note-card h3 { margin: 0 0 .4rem; }
-.note-card p { margin: 0; color: var(--muted); }
-.note-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; font-size: .85rem; color: var(--muted); }
-.link-danger { border: 0; padding: 0; color: var(--danger); text-decoration: underline; }
 .title-input { width: 100%; font: 700 1.6rem 'Fraunces', Georgia, serif; margin-bottom: 1rem; }
 .toolbar { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .6rem; }
 .toolbar button[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
