@@ -2,11 +2,13 @@ import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 
 const TOOLS = [
-  ['Bold', 'toggleBold', 'bold'],
-  ['Italic', 'toggleItalic', 'italic'],
-  ['Bullet list', 'toggleBulletList', 'bulletList'],
-  ['Numbered list', 'toggleOrderedList', 'orderedList'],
-  ['Quote', 'toggleBlockquote', 'blockquote'],
+  { label: 'Bold', text: 'B', run: (c) => c.toggleBold(), active: 'bold' },
+  { label: 'Italic', text: 'I', run: (c) => c.toggleItalic(), active: 'italic' },
+  { label: 'Strikethrough', text: 'S', run: (c) => c.toggleStrike(), active: 'strike' },
+  { label: 'Heading', text: 'H', run: (c) => c.toggleHeading({ level: 2 }), active: ['heading', { level: 2 }] },
+  { label: 'Bullet list', text: '• List', run: (c) => c.toggleBulletList(), active: 'bulletList' },
+  { label: 'Numbered list', text: '1. List', run: (c) => c.toggleOrderedList(), active: 'orderedList' },
+  { label: 'Quote', text: '“ Quote', run: (c) => c.toggleBlockquote(), active: 'blockquote' },
 ];
 
 export default function NoteEditor({ value, onChange }) {
@@ -20,16 +22,21 @@ export default function NoteEditor({ value, onChange }) {
   return (
     <div className="editor">
       <div className="toolbar" role="toolbar" aria-label="Formatting">
-        {TOOLS.map(([label, cmd, name]) => (
-          <button
-            key={cmd}
-            type="button"
-            aria-pressed={editor.isActive(name)}
-            onClick={() => editor.chain().focus()[cmd]().run()}
-          >
-            {label}
-          </button>
-        ))}
+        {TOOLS.map((tool) => {
+          const pressed = Array.isArray(tool.active) ? editor.isActive(...tool.active) : editor.isActive(tool.active);
+          return (
+            <button
+              key={tool.label}
+              type="button"
+              className={`tool tool--${tool.label.split(' ')[0].toLowerCase()}`}
+              aria-label={tool.label}
+              aria-pressed={pressed}
+              onClick={() => tool.run(editor.chain().focus()).run()}
+            >
+              {tool.text}
+            </button>
+          );
+        })}
       </div>
       <EditorContent editor={editor} />
     </div>
