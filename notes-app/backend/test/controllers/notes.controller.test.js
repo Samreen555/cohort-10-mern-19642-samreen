@@ -44,4 +44,11 @@ describe('notes.controller', () => {
     expect(r1.json.firstCall.args[0].success).to.equal(true);
     expect(r2.json.firstCall.args[0].success).to.equal(true);
   });
+
+  it('patch responds with the updated note', async () => {
+    sinon.stub(notesService, 'patch').resolves({ id: 4, is_pinned: true });
+    const res = mockRes();
+    await ctrl.patch({ user: { id: 1 }, params: { id: '4' }, body: { is_pinned: true } }, res);
+    expect(res.json.firstCall.args[0].note.is_pinned).to.equal(true);
+  });
 });

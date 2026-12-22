@@ -63,4 +63,38 @@ describe('notes.service', () => {
     sinon.stub(noteRepo, 'remove').resolves(true);
     await notesService.remove(1, 2);
   });
+
+  it('create normalizes tags (trim, lowercase, dedupe)', async () => {
+    const createStub = sinon.stub(noteRepo, 'create').resolves(11);
+    sinon.stub(noteRepo, 'findByIdAndUser').resolves({ id: 11 });
+    await notesService.create(1, { title: 'T', content: '', color: 'sun', tags: [' Work ', 'work', 'Ideas'] });
+    expect(createStub.firstCall.args[1].tags).to.deep.equal(['work', 'ideas']);
+  });
+
+  it('patch trashing sets deleted_at and unpins', async () => {
+    sinon.stub(noteRepo, 'findByIdAndUser').resolves({ id: 1 });
+    const patchStub = sinon.stub(noteRepo, 'patch').resolves(true);
+    await notesService.patch(1, 2, { trashed: true });
+    const fields = patchStub.firstCall.args[2];
+    expect(fields.deleted_at).to.be.a('string');
+    expect(fields.is_pinned).to.equal(false);
+    expect(fields).to.not.have.property('trashed');
+  });
+
+  it('patch restoring clears deleted_at', async () => {
+    sinon.stub(noteRepo, 'findByIdAndUser').resolves({ id: 1 });
+    const patchStub = sinon.stub(noteRepo, 'patch').resolves(true);
+    await notesService.patch(1, 2, { trashed: false, is_favorite: true });
+    expect(patchStub.firstCall.args[2]).to.deep.equal({ deleted_at: null, is_favorite: true });
+  });
+
+  it('patch throws 404 for a note owned by someone else', async () => {
+    sinon.stub(noteRepo, 'findByIdAndUser').resolves(null);
+    try {
+      await notesService.patch(1, 2, { is_pinned: true });
+      throw new Error('should have thrown');
+    } catch (err) {
+      expect(err.statusCode).to.equal(404);
+    }
+  });
 });

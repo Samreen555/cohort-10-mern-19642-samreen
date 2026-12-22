@@ -63,4 +63,23 @@ describe('API integration', () => {
     expect(res.status).to.equal(500);
     expect(res.body.message).to.equal('Internal server error');
   });
+
+  it('PATCH updates flags on a note', async () => {
+    sinon.stub(noteRepo, 'findByIdAndUser').resolves({ id: 1, is_favorite: true });
+    sinon.stub(noteRepo, 'patch').resolves(true);
+    const res = await request(app)
+      .patch('/api/notes/1')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ is_favorite: true });
+    expect(res.status).to.equal(200);
+    expect(res.body.note.is_favorite).to.equal(true);
+  });
+
+  it('PATCH rejects an empty body and unknown colours', async () => {
+    const empty = await request(app).patch('/api/notes/1').set('Authorization', `Bearer ${token}`).send({});
+    const badColor = await request(app).patch('/api/notes/1').set('Authorization', `Bearer ${token}`).send({ color: 'neon' });
+    expect(empty.status).to.equal(400);
+    expect(empty.body.message).to.match(/at least one field/);
+    expect(badColor.status).to.equal(400);
+  });
 });
