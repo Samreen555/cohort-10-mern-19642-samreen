@@ -82,4 +82,30 @@ describe('API integration', () => {
     expect(empty.body.message).to.match(/at least one field/);
     expect(badColor.status).to.equal(400);
   });
+
+  it('GET /api/notes/export returns a downloadable file (not treated as an id)', async () => {
+    sinon.stub(noteRepo, 'findAllByUser').resolves([{ id: 1, title: 'A', content: '', tags: [], deleted_at: null }]);
+    const res = await request(app).get('/api/notes/export').set('Authorization', `Bearer ${token}`);
+    expect(res.status).to.equal(200);
+    expect(res.headers['content-disposition']).to.match(/attachment; filename="notes-export-/);
+    expect(res.body.notes).to.have.length(1);
+  });
+
+  it('POST /api/notes/import imports notes', async () => {
+    sinon.stub(noteRepo, 'create').resolves(1);
+    sinon.stub(noteRepo, 'patch').resolves(true);
+    const res = await request(app)
+      .post('/api/notes/import')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ notes: [{ title: 'Imported', content: '<p>x</p>', is_pinned: true }] });
+    expect(res.status).to.equal(201);
+    expect(res.body.imported).to.equal(1);
+  });
+
+  it('POST /api/notes/import rejects invalid files', async () => {
+    const empty = await request(app).post('/api/notes/import').set('Authorization', `Bearer ${token}`).send({ notes: [] });
+    const noTitle = await request(app).post('/api/notes/import').set('Authorization', `Bearer ${token}`).send({ notes: [{ content: 'x' }] });
+    expect(empty.status).to.equal(400);
+    expect(noTitle.status).to.equal(400);
+  });
 });

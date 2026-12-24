@@ -51,4 +51,21 @@ describe('notes.controller', () => {
     await ctrl.patch({ user: { id: 1 }, params: { id: '4' }, body: { is_pinned: true } }, res);
     expect(res.json.firstCall.args[0].note.is_pinned).to.equal(true);
   });
+
+  it('exportNotes sends a downloadable JSON file', async () => {
+    sinon.stub(notesService, 'exportAll').resolves({ exported_at: '2026-12-24T10:00:00.000Z', notes: [] });
+    const res = mockRes();
+    res.setHeader = sinon.stub();
+    await ctrl.exportNotes({ user: { id: 1 } }, res);
+    expect(res.setHeader.firstCall.args[1]).to.include('notes-export-2026-12-24.json');
+    expect(res.json.calledOnce).to.equal(true);
+  });
+
+  it('importNotes responds 201 with the imported count', async () => {
+    sinon.stub(notesService, 'importMany').resolves(3);
+    const res = mockRes();
+    await ctrl.importNotes({ user: { id: 1 }, body: { notes: [{}, {}, {}] } }, res);
+    expect(res.status.calledWith(201)).to.equal(true);
+    expect(res.json.firstCall.args[0].imported).to.equal(3);
+  });
 });

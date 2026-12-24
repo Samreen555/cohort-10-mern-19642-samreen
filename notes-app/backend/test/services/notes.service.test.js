@@ -97,4 +97,32 @@ describe('notes.service', () => {
       expect(err.statusCode).to.equal(404);
     }
   });
+
+  it('exportAll skips trashed notes and strips ids', async () => {
+    sinon.stub(noteRepo, 'findAllByUser').resolves([
+      { id: 1, user_id: 9, title: 'Keep', content: '<p>a</p>', color: 'sun', tags: ['x'], is_favorite: true, is_pinned: false, is_archived: false, deleted_at: null, created_at: 'c', updated_at: 'u' },
+      { id: 2, user_id: 9, title: 'Gone', content: '', deleted_at: '2026-01-01' },
+    ]);
+    const file = await notesService.exportAll(9);
+    expect(file).to.include({ app: 'notes-app', version: 1 });
+    expect(file.notes).to.have.length(1);
+    expect(file.notes[0]).to.include({ title: 'Keep', color: 'sun', is_favorite: true });
+    expect(file.notes[0]).to.not.have.property('id');
+    expect(file.notes[0]).to.not.have.property('user_id');
+  });
+
+  it('importMany creates notes, sanitizes HTML and applies only true flags', async () => {
+    const createStub = sinon.stub(noteRepo, 'create');
+    createStub.onCall(0).resolves(10);
+    createStub.onCall(1).resolves(11);
+    const patchStub = sinon.stub(noteRepo, 'patch').resolves(true);
+    const count = await notesService.importMany(5, [
+      { title: 'A', content: '<p>x</p><script>bad()</script>', color: 'mint', tags: [' Work ', 'work'], is_favorite: true },
+      { title: 'B', content: '', color: 'none', tags: [] },
+    ]);
+    expect(count).to.equal(2);
+    expect(createStub.firstCall.args[1]).to.deep.include({ content: '<p>x</p>', tags: ['work'] });
+    expect(patchStub.calledOnce).to.equal(true);
+    expect(patchStub.firstCall.args).to.deep.equal([10, 5, { is_favorite: true }]);
+  });
 });

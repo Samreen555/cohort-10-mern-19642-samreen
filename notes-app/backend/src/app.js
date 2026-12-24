@@ -14,7 +14,7 @@ const app = express();
 
 app.use(helmet());
 app.use(cors({ origin: corsOrigin }));
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '5mb' }));
 app.use(pinoHttp({ logger }));
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
