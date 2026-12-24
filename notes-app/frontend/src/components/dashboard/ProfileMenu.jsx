@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import Avatar from './Avatar';
 import Icon from './Icon';
 
-export default function ProfileMenu() {
+export default function ProfileMenu({ onExport, onImport }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -42,6 +42,8 @@ export default function ProfileMenu() {
             </div>
           </div>
           <Link to="/profile" role="menuitem" className="menu-item"><Icon name="user" size={18} /> Profile</Link>
+          <button type="button" role="menuitem" className="menu-item" onClick={() => { setOpen(false); onExport(); }}><Icon name="download" size={18} /> Export notes</button>
+          <button type="button" role="menuitem" className="menu-item" onClick={() => { setOpen(false); onImport(); }}><Icon name="upload" size={18} /> Import notes</button>
           <button type="button" role="menuitem" className="menu-item" onClick={handleLogout}><Icon name="logout" size={18} /> Log out</button>
         </div>
       )}

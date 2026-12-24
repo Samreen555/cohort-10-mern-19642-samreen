@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createNote, deleteNote, fetchNotes, patchNote, updateNote } from '../api/notes';
+import { createNote, deleteNote, exportNotes, fetchNotes, importNotes, patchNote, updateNote } from '../api/notes';
 import { errorMessage } from '../api/client';
 import useFlip from '../hooks/useFlip';
 import usePref from '../hooks/usePref';
 import { htmlToText } from '../utils/format';
+import { downloadJson, parseImportFile, readFileText } from '../utils/notesFile';
 import Sidebar from '../components/dashboard/Sidebar';
 import Topbar from '../components/dashboard/Topbar';
 import NoteCard from '../components/NoteCard';
@@ -54,6 +55,7 @@ export default function Dashboard() {
   const [toast, setToast] = useState(null);
   const scrollRef = useRef(null);
   const searchRef = useRef(null);
+  const fileRef = useRef(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -164,6 +166,35 @@ export default function Dashboard() {
     }
   };
 
+  const plural = (n) => `${n} ${n === 1 ? 'note' : 'notes'}`;
+
+  const exportFile = async () => {
+    try {
+      const file = await exportNotes();
+      downloadJson(`notes-export-${new Date().toISOString().slice(0, 10)}.json`, file);
+      showToast(`Exported ${plural(file.notes.length)}`);
+    } catch (err) {
+      showToast(errorMessage(err));
+    }
+  };
+
+  const importFile = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const { notes: items, skipped } = parseImportFile(await readFileText(file));
+      const count = await importNotes(items);
+      setView('all');
+      setTag(null);
+      setQuery('');
+      await load();
+      showToast(`Imported ${plural(count)}${skipped ? ` (${skipped} skipped)` : ''}`);
+    } catch (err) {
+      showToast(err.response ? errorMessage(err) : err.message);
+    }
+  };
+
   const save = async (data) => {
     if (editing === 'new') {
       const created = normalize(await createNote(data));
@@ -202,7 +233,7 @@ export default function Dashboard() {
       />
 
       <div className="dash-main">
-        <Topbar query={query} onQuery={setQuery} searchRef={searchRef} layout={layout} onLayout={setLayout} onNew={() => setEditing('new')} onMenu={() => setDrawerOpen(true)} />
+        <Topbar query={query} onQuery={setQuery} searchRef={searchRef} layout={layout} onLayout={setLayout} onNew={() => setEditing('new')} onMenu={() => setDrawerOpen(true)} onExport={exportFile} onImport={() => fileRef.current?.click()} />
 
         <div className="dash-scroll" ref={scrollRef}>
           <div className="list-head">
@@ -244,6 +275,7 @@ export default function Dashboard() {
       </div>
 
       <button type="button" className="fab" aria-label="New note" onClick={() => setEditing('new')}><Icon name="plus" size={26} /></button>
+      <input ref={fileRef} type="file" accept=".json,application/json" hidden aria-label="Import notes file" onChange={importFile} />
       {editing && <NoteModal note={editing === 'new' ? null : editing} onSave={save} onClose={() => setEditing(null)} />}
       <Toast toast={toast} onClose={closeToast} />
     </div>

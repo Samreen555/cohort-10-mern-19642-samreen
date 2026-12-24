@@ -14,6 +14,8 @@ const PATHS = {
   close: <path d="M6 6l12 12M18 6L6 18" />,
   logout: (<><path d="M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4" /><path d="M15 8l4 4-4 4M19 12H9" /></>),
   user: (<><circle cx="12" cy="8" r="3.6" /><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4" /></>),
+  download: <path d="M12 4v11M7.5 11L12 15.5 16.5 11M5 19h14" />,
+  upload: <path d="M12 15V4M7.5 8L12 3.5 16.5 8M5 19h14" />,
   restore: (<><path d="M4 12a8 8 0 1 0 2.5-5.8" /><path d="M4 4v4.5h4.5" /></>),
 };
 

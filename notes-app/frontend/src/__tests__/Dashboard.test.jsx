@@ -4,9 +4,11 @@ import { MemoryRouter } from 'react-router-dom';
 import Dashboard from '../pages/Dashboard';
 import * as notesApi from '../api/notes';
 import { useAuth } from '../context/AuthContext';
+import { downloadJson } from '../utils/notesFile';
 
 jest.mock('../api/notes');
 jest.mock('../context/AuthContext');
+jest.mock('../utils/notesFile', () => ({ ...jest.requireActual('../utils/notesFile'), downloadJson: jest.fn() }));
 jest.mock('../components/NoteEditor', () => ({ value, onChange }) => (
   <textarea aria-label="Body" value={value} onChange={(e) => onChange(e.target.value)} />
 ));
@@ -177,5 +179,32 @@ describe('Dashboard', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Boom');
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('Groceries')).toBeInTheDocument();
+  });
+
+  it('exports notes as a downloadable file', async () => {
+    notesApi.exportNotes.mockResolvedValue({ app: 'notes-app', version: 1, notes: [{ title: 'A' }, { title: 'B' }] });
+    await renderPage();
+    await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /Export notes/ }));
+    await waitFor(() => expect(downloadJson).toHaveBeenCalledWith(expect.stringMatching(/^notes-export-\d{4}-\d{2}-\d{2}\.json$/), expect.objectContaining({ version: 1 })));
+    expect(await screen.findByRole('status')).toHaveTextContent('Exported 2 notes');
+  });
+
+  it('imports notes from a file and reloads the list', async () => {
+    notesApi.importNotes.mockResolvedValue(1);
+    await renderPage();
+    const file = new File([JSON.stringify({ notes: [{ title: 'From file', content: '<p>x</p>' }] })], 'notes.json', { type: 'application/json' });
+    await userEvent.upload(document.querySelector('input[type="file"]'), file);
+    await waitFor(() => expect(notesApi.importNotes).toHaveBeenCalledWith([expect.objectContaining({ title: 'From file' })]));
+    await waitFor(() => expect(notesApi.fetchNotes).toHaveBeenCalledTimes(2));
+    expect(await screen.findByRole('status')).toHaveTextContent('Imported 1 note');
+  });
+
+  it('shows a friendly message for an invalid import file', async () => {
+    await renderPage();
+    const bad = new File(['not json'], 'bad.json', { type: 'application/json' });
+    await userEvent.upload(document.querySelector('input[type="file"]'), bad);
+    expect(await screen.findByRole('status')).toHaveTextContent('not valid JSON');
+    expect(notesApi.importNotes).not.toHaveBeenCalled();
   });
 });

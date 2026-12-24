@@ -1,7 +1,7 @@
 import Icon from './Icon';
 import ProfileMenu from './ProfileMenu';
 
-export default function Topbar({ query, onQuery, searchRef, layout, onLayout, onNew, onMenu }) {
+export default function Topbar({ query, onQuery, searchRef, layout, onLayout, onNew, onMenu, onExport, onImport }) {
   return (
     <header className="topbar">
       <button type="button" className="icon-btn menu-btn" aria-label="Open sidebar" onClick={onMenu}>
@@ -38,7 +38,7 @@ export default function Topbar({ query, onQuery, searchRef, layout, onLayout, on
       <button type="button" className="new-btn topbar-new" onClick={onNew}>
         <Icon name="plus" size={18} /> <span>New note</span>
       </button>
-      <ProfileMenu />
+      <ProfileMenu onExport={onExport} onImport={onImport} />
     </header>
   );
 }

@@ -9,3 +9,7 @@ export const updateNote = (id, data) => api.put(`/notes/${id}`, data).then((r) =
 export const patchNote = (id, changes) => api.patch(`/notes/${id}`, changes).then((r) => r.data.note);
 /** Permanent delete. */
 export const deleteNote = (id) => api.delete(`/notes/${id}`);
+/** Returns the portable export file: { app, version, exported_at, notes }. */
+export const exportNotes = () => api.get('/notes/export').then((r) => r.data);
+/** Sends parsed notes to the server; resolves with how many were imported. */
+export const importNotes = (notes) => api.post('/notes/import', { notes }).then((r) => r.data.imported);
